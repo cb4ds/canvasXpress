@@ -22,7 +22,7 @@ assertDataCorrectness <- function(data, graphType, config) {
                          "Dotplot", "Fish", "Gantt", "Genome", "Heatmap", "Hex",
                          "Hexplot", "Histogram", "KaplanMeier", "Line", "Lollipop",
                          "Map", "Meter", "Network", "OptionsWall", "ParallelCoordinates",
-                         "Pareto", "Pie", "QQ", "Quantile", "Radar", "Ribbon", "Ridgeline",
+                         "Pareto", "Pie", "Pyramid", "QQ", "Quantile", "Radar", "Ribbon", "Ridgeline",
                          "Sankey", "Scatter2D", "Scatter3D", "ScatterBubble2D",
                          "Spaghetti", "SPLOM", "Stacked", "StackedLine",
                          "StackedPercent", "StackedPercentLine", "Streamgraph",
