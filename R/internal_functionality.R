@@ -25,7 +25,7 @@ assertDataCorrectness <- function(data, graphType, config) {
                          "Pareto", "Pie", "Pyramid", "QQ", "Quantile", "Radar", "Ribbon", "Ridgeline",
                          "Sankey", "Scatter2D", "Scatter3D", "ScatterBubble2D",
                          "Spaghetti", "Sparklines", "SPLOM", "Slope", "Stacked", "StackedLine",
-                         "StackedPercent", "StackedPercentLine", "Streamgraph",
+                         "StackedPercent", "StackedPercentLine", "Streamgraph", "StripPlot",
                          "Sunburst", "TagCloud", "TimeSeries", "Tornado", "Tree",
                          "TreeBracket", "Treemap", "Venn", "Violin", "Volcano",
                          "Waterfall")
