@@ -2116,6 +2116,10 @@ test_that("gg_sankey_to_alluvia converts plot with character x, missing fill map
     expect_s3_class(res$data$T2, "factor")
 })
 
+# ---------------------------------------------------------------------------- #
+# Additional coverage: plot-level branches, helper functions and edge cases
+# ---------------------------------------------------------------------------- #
+
 # Minimal stand-in for a ggh4x FacetWrap2 facet, so the strip-colour code can be
 # tested without loading ggh4x (loading it changes the theme of every later plot).
 mock_facet_wrap2 <- function(facets, background_x) {
@@ -3041,6 +3045,10 @@ test_that("gg_labels emits the caption and an empty axis title when labs() remov
     res <- gg_labels(ggplot(mtcars, aes(wt, mpg)) + geom_point() + labs(caption = "Source: mtcars"))
     expect_equal(res$citation, "Source: mtcars")
 
+    # telling a removed title from an unset one needs ggplot2::get_labs() (newer ggplot2)
+    skip_if_not(exists("get_labs", envir = asNamespace("ggplot2")),
+                "ggplot2::get_labs() is not available in this ggplot2 version")
+
     res <- gg_labels(ggplot(mtcars, aes(wt, mpg)) + geom_point() + labs(x = NULL))
     expect_equal(res$xAxisTitle, "")
 
@@ -3070,9 +3078,15 @@ test_that("gg_mapping_list flags constants, computed stats and factors", {
 test_that("gg_scales - transformed, unnamed discrete and relabelled scales", {
     skip_if_not_installed("ggplot2")
 
+    # the `trans` argument was renamed to `transform` in ggplot2 3.5.0
+    log_fill <- if (utils::packageVersion("ggplot2") >= "3.5.0") {
+        scale_fill_gradient(transform = "log10")
+    } else {
+        scale_fill_gradient(trans = "log10")
+    }
     gplot <- ggplot(faithfuld, aes(waiting, eruptions, fill = density)) +
         geom_raster() +
-        scale_fill_gradient(transform = "log10")
+        log_fill
     res <- gg_scales(gplot, ggplot_build(gplot))
     expect_equal(res$colorSpectrumTransform, "log10")
     expect_equal(res$colorScale, "ScaleContinuous")
