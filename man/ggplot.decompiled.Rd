@@ -4,7 +4,7 @@
 \alias{ggplot.decompiled}
 \title{Reconstruct approximate ggplot2 source code from a ggplot object.}
 \usage{
-ggplot.decompiled(o, data_name = "dat")
+\method{ggplot}{decompiled}(o, data_name = "dat")
 }
 \arguments{
 \item{o}{a ggplot object.}
