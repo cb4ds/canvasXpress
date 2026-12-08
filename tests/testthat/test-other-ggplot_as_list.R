@@ -2116,6 +2116,14 @@ test_that("gg_sankey_to_alluvia converts plot with character x, missing fill map
     expect_s3_class(res$data$T2, "factor")
 })
 
+# Minimal stand-in for a ggh4x FacetWrap2 facet, so the strip-colour code can be
+# tested without loading ggh4x (loading it changes the theme of every later plot).
+mock_facet_wrap2 <- function(facets, background_x) {
+    structure(list(params = list(facets = facets),
+                   strip  = list(given_elements = list(background_x = background_x))),
+              class = "FacetWrap2")
+}
+
 test_that("ggplot.as.list - patchwork with explicit ncol and nrow", {
     skip_if_not_installed("ggplot2")
     skip_if_not_installed("patchwork")
@@ -2939,7 +2947,7 @@ test_that("gg_order carries the ggsankey style, node colours and legend title", 
 })
 
 
-test_that("gg_facet uses both ncol and nrow when given and reads ggh4x strip colours", {
+test_that("gg_facet uses both ncol and nrow when given and reads per-strip colours", {
     skip_if_not_installed("ggplot2")
 
     gplot <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + facet_wrap(~cyl, ncol = 2, nrow = 2)
@@ -2951,10 +2959,14 @@ test_that("gg_facet uses both ncol and nrow when given and reads ggh4x strip col
 
     expect_null(gg_facet_wrap_vars(ggplot(mtcars, aes(wt, mpg)) + geom_point()))
 
-    skip_if_not_installed("ggh4x")
-
-    strips <- ggh4x::strip_themed(background_x = ggh4x::elem_list_rect(fill = c("red", "green", "blue")))
-    gplot  <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + ggh4x::facet_wrap2(~cyl, strip = strips)
+    # Stand-in for a ggh4x facet_wrap2(strip = strip_themed(...)) facet. ggh4x itself is
+    # NOT loaded here: loading it registers extra global theme elements, which changes
+    # every later ggplot.as.list() output (and breaks the golden fixture test).
+    gplot <- list(data  = mtcars,
+                  facet = mock_facet_wrap2(list(cyl = rlang::quo(cyl)),
+                                           list(list(fill = "red"),
+                                                list(fill = "green"),
+                                                list(fill = "blue"))))
 
     expect_equal(gg_facet(gplot)$stripBackgroundColors,
                  list(`4` = "red", `6` = "green", `8` = "blue"))
@@ -2962,24 +2974,25 @@ test_that("gg_facet uses both ncol and nrow when given and reads ggh4x strip col
 
 
 test_that("gg_strip_colors returns NULL when the strip colours cannot be mapped", {
-    skip_if_not_installed("ggplot2")
-    skip_if_not_installed("ggh4x")
+    cyl_facet <- list(cyl = rlang::quo(cyl))
+    fills     <- list(list(fill = "red"), list(fill = "green"), list(fill = "blue"))
 
-    base <- ggplot(mtcars, aes(wt, mpg)) + geom_point()
+    # not a FacetWrap2 facet
+    expect_null(gg_strip_colors(list(data = mtcars, facet = NULL)))
 
     # no themed strips
-    expect_null(gg_strip_colors(base + ggh4x::facet_wrap2(~cyl)))
+    expect_null(gg_strip_colors(list(data = mtcars, facet = mock_facet_wrap2(cyl_facet, NULL))))
 
     # more than one facet variable
-    strips <- ggh4x::strip_themed(background_x = ggh4x::elem_list_rect(fill = c("red", "green")))
-    expect_null(gg_strip_colors(base + ggh4x::facet_wrap2(vars(cyl, am), strip = strips)))
+    two_vars <- list(cyl = rlang::quo(cyl), am = rlang::quo(am))
+    expect_null(gg_strip_colors(list(data = mtcars, facet = mock_facet_wrap2(two_vars, fills))))
 
     # number of fills does not match the number of panels
-    expect_null(gg_strip_colors(base + ggh4x::facet_wrap2(~cyl, strip = strips)))
+    expect_null(gg_strip_colors(list(data = mtcars, facet = mock_facet_wrap2(cyl_facet, fills[1:2]))))
 
     # strips themed without a fill
-    strips <- ggh4x::strip_themed(background_x = ggh4x::elem_list_rect(colour = c("red", "green", "blue")))
-    expect_null(gg_strip_colors(base + ggh4x::facet_wrap2(~cyl, strip = strips)))
+    no_fill <- list(list(colour = "red"), list(fill = NULL), list(fill = NA))
+    expect_null(gg_strip_colors(list(data = mtcars, facet = mock_facet_wrap2(cyl_facet, no_fill))))
 })
 
 
