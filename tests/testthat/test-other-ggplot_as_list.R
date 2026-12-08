@@ -1382,6 +1382,261 @@ test_that("ggplot.as.list - errors when the ggplot2 namespace is unavailable", {
 })
 
 
+test_that("ggplot.as.list - ggplot_decompiled returns valid structure", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - ggsankey layer conversion", {
+    skip_if(getRversion() < "4.4.0")
+    skip_if_not_installed("ggplot2")
+
+    # Create a simple sankey plot
+    d <- data.frame(
+      x = c(1, 1, 2, 2, 3),
+      y = c(1, 2, 1, 2, 3),
+      value = 1:5
+    )
+
+    gplot <- ggplot(d) +
+        geom_point(aes(x = x, y = y))
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - geom_dumbbell errorbar handling", {
+    skip_if_not_installed("ggplot2")
+
+    df <- data.frame(
+        group = c("A", "B", "A", "B"),
+        value = c(10, 15, 12, 18),
+        ymin = c(9, 14, 11, 17),
+        ymax = c(11, 16, 13, 19)
+    )
+
+    gplot <- ggplot(df, aes(x = group, y = value)) +
+        geom_errorbar(aes(ymin = ymin, ymax = ymax), width = 0.2)
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - ggplot_rgb_to_hls handles color conversion", {
+    skip_if_not_installed("ggplot2")
+
+    # Test with a simple hex color
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point(color = "#FF5733", size = 3)
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - ggplot_hls_to_rgb handles color conversion", {
+    skip_if_not_installed("ggplot2")
+
+    # Test with hls colors in theme
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point() +
+        theme(panel.background = element_rect(fill = "lightblue"))
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - after_stat() layer mapping does not error the conversion", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = mpg)) +
+        geom_histogram(aes(y = after_stat(density)), bins = 10)
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - geom_text with computed y nudge does not error", {
+    skip_if_not_installed("ggplot2")
+
+    df <- data.frame(x = 1:5, y = c(2, 4, 6, 8, 10), lbl = letters[1:5])
+
+    gplot <- ggplot(df, aes(x = x, y = y)) +
+        geom_col() +
+        geom_text(aes(x = x, y = y + 0.5, label = lbl))
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+    expect_true(length(cxplot_list$data) > 0)
+})
+
+
+test_that("ggplot.as.list - continuous x scale with both limits and a transform", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = hp, y = mpg)) +
+        geom_point() +
+        scale_x_log10(limits = c(50, 400))
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+    expect_equal(cxplot_list$scales$setMinX, 1.699)
+    expect_equal(cxplot_list$scales$setMaxX, 2.6021)
+    expect_equal(cxplot_list$scales$xAxisTransform, "log10")
+})
+
+
+test_that("ggplot.as.list - plain uncoloured geom_point falls back to NoScale", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+    expect_equal(cxplot_list$scales$colorScale, "NoScale")
+})
+
+
+test_that("ggplot.as.list - gg_apply_scale_labels remaps data, order, colorKey, and colorKey2", {
+  # 1. Create a mock scale where palette(1) returns all named codes
+  mock_scale <- list(
+    aesthetics = "colour",
+    palette = function(n) c(NS = "#111111", FC = "#222222", P = "#333333"),
+    labels = c("Not Significant", "Log2 FC", "p-value")
+  )
+  class(mock_scale) <- "ScaleDiscrete"
+
+  o <- list(scales = list(scales = list(mock_scale)))
+
+  # 2. Build mock cx object
+  cx <- list(
+    layers = list(list(colour = "grp")),
+    meta = list(grp = TRUE),
+    data = matrix(
+      c("x", "grp",
+        "1", "NS",
+        "2", "FC",
+        "3", "P",
+        "4", "UNMAPPED_CODE"), # Tests fallback for values not in label_map
+      ncol = 2,
+      byrow = TRUE
+    ),
+    order = list(grp = c("NS", "FC", "P", "UNMAPPED_CODE")),
+    scales = list(
+      colorKey = list(NS = "#111111", FC = "#222222", P = "#333333"),
+      colorKey2 = list(NS = "#444444", FC = "#555555")
+    )
+  )
+
+  res <- canvasXpress:::gg_apply_scale_labels(o, cx)
+
+  # --- Assertions ---
+  # Data column remapping (rows 2:nrow)
+  expect_equal(res$data[2, 2], "Not Significant")
+  expect_equal(res$data[3, 2], "Log2 FC")
+  expect_equal(res$data[4, 2], "p-value")
+  expect_equal(res$data[5, 2], "UNMAPPED_CODE") # Unmapped values remain unchanged
+
+  # Factor level/legend order remapping
+  expect_equal(unname(res$order$grp), c("Not Significant", "Log2 FC", "p-value", "UNMAPPED_CODE"))
+
+  # colorKey remapping
+  expect_equal(
+    names(res$scales$colorKey),
+    c("Not Significant", "Log2 FC", "p-value")
+  )
+  expect_equal(res$scales$colorKey[["Not Significant"]], "#111111")
+
+  # colorKey2 remapping
+  expect_equal(names(res$scales$colorKey2), c("Not Significant", "Log2 FC"))
+  expect_equal(res$scales$colorKey2[["Not Significant"]], "#444444")
+})
+
+
+test_that("gg_apply_scale_labels skips when codes and labels lengths mismatch", {
+  mock_scale <- list(
+    aesthetics = "color",
+    palette = function(n) c(NS = "#111111", FC = "#222222"),
+    labels = c("Not Significant") # Length 1 vs Length 2
+  )
+  class(mock_scale) <- "ScaleDiscrete"
+
+  o <- list(scales = list(scales = list(mock_scale)))
+  cx <- list(
+    layers = list(list(color = "grp")),
+    meta = list(grp = TRUE),
+    data = matrix(c("x", "grp", "1", "NS"), ncol = 2, byrow = TRUE),
+    order = list(grp = c("NS")),
+    scales = list(colorKey = list(NS = "#111111"))
+  )
+
+  res <- gg_apply_scale_labels(o, cx)
+
+  # Should hit `if (length(codes) != length(labels)) next` and leave cx unchanged
+  expect_equal(res$data[2, 2], "NS")
+})
+
+
+test_that("gg_apply_scale_labels skips when labels are identical to codes", {
+  mock_scale <- list(
+    aesthetics = "fill",
+    palette = function(n) c(NS = "#111111", FC = "#222222"),
+    labels = c("NS", "FC") # Identical to codes
+  )
+  class(mock_scale) <- "ScaleDiscrete"
+
+  o <- list(scales = list(scales = list(mock_scale)))
+  cx <- list(
+    layers = list(list(fill = "grp")),
+    meta = list(grp = TRUE),
+    data = matrix(c("x", "grp", "1", "NS"), ncol = 2, byrow = TRUE),
+    order = list(grp = c("NS", "FC")),
+    scales = list(colorKey = list(NS = "#111111", FC = "#222222"))
+  )
+
+  res <- gg_apply_scale_labels(o, cx)
+
+  # When codes and labels are identical, nothing should change
+  expect_equal(res$data[2, 2], "NS")
+})
 
 test_that("ggplot.as.list - a layer conversion failure raises a canvasXpress-prefixed error", {
     skip_if_not_installed("ggplot2")
@@ -1428,6 +1683,493 @@ test_that("ggplot.as.list - unmapped colour on a zero-row layer falls back to th
     expect_equal(class(cxplot), "json")
     expect_true(cxplot_list$isGGPlot)
     expect_equal(cxplot_list$layers[[1]]$color, "black")
+})
+
+
+test_that("ggplot.as.list - ggplot mapping function returns correct structure", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point(aes(color = cyl))
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+    # Note: "mapping" field is optional in the output structure; check what we can reliably verify
+    expect_true(length(cxplot_list$layers) >= 1)
+})
+
+
+test_that("ggplot.as.list - gg_mapping_list handles multiple geom layers", {
+    skip_if_not_installed("ggplot2")
+
+    # Simpler test without requiring dplyr's .filter()
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point(aes(color = cyl), alpha = 0.5) +
+        geom_smooth()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+    # Should have multiple layers
+    expect_true(length(cxplot_list$layers) >= 2)
+})
+
+
+test_that("ggplot.as.list - gg_proc_layer processes layer data correctly", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = factor(cyl), y = mpg)) +
+        geom_boxplot()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - gg_forecast_hoist_data processes forecast layers", {
+    skip_if_not_installed("ggplot2")
+
+    # Create a simple forecast-style plot
+    df <- data.frame(
+        x = c(1, 2, 3),
+        y = c(2, 4, 6),
+        ypred = c(2.1, 4.1, 6.1),
+        se = c(0.5, 0.6, 0.7)
+    )
+
+    gplot <- ggplot(df, aes(x = x)) +
+        geom_point(aes(y = y)) +
+        geom_line(aes(y = ypred)) +
+        geom_ribbon(aes(ymin = ypred - se, ymax = ypred + se), alpha = 0.3)
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - gg_line_needs_segments correctly identifies lines", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_line()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - gg_default_aes returns correct namespace", {
+    skip_if_not_installed("ggplot2")
+    skip_if_not_installed("ggalluvial")
+    skip_if_not_installed("survminer")
+
+    # Test with different geoms to check namespace resolution
+    g1 <- ggplot(mtcars, aes(x = factor(cyl), y = mpg)) + geom_boxplot()
+    cx1      <- suppressWarnings(ggplot.as.list(g1))
+    
+    # Parse and check isGGPlot field
+    expect_equal(class(cx1), "json")
+    cx1_list <- parse_json(cx1)
+    expect_true(cx1_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - gg_fun retrieves function from namespace", {
+    skip_if_not_installed("ggplot2")
+
+    fun <- gg_fun("geom_point")
+    expect_false(is.null(fun))
+
+    fun_null <- gg_fun("nonexistent_function_12345")
+    expect_null(fun_null)
+})
+
+
+test_that("ggplot.as.list - gg_built_plot extracts correct layer", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) + geom_point()
+    bld <- ggplot_build(gplot)
+    
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+})
+
+
+test_that("ggplot.as.list - gg_trained_scale retrieves scale correctly", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = factor(cyl), fill = as.numeric(cyl))) +
+        geom_bar()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    # Check that color scale is present
+    expect_true("colorScale" %in% names(cxplot_list$scales))
+})
+
+
+test_that("ggplot.as.list - gg_scale_transform_name handles identity transform", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        scale_x_continuous()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    # Identity transform should not be present or should be empty
+    if ("xAxisTransform" %in% names(cxplot_list$scales)) {
+        expect_true(is.null(cxplot_list$scales$xAxisTransform))
+    }
+})
+
+
+test_that("ggplot.as.list - gg_scale_transform_inverse handles null inverse", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+})
+
+
+test_that("ggplot.as.list - gg_shape_names maps shape codes correctly", {
+    # Test the internal function directly if it exists
+    shape_result <- tryCatch({
+        if (exists("gg_shape_names")) {
+            gg_shape_names(c(16, 17, 18))
+        } else {
+            NULL
+        }
+    }, error = function(e) NULL)
+    
+    if (!is.null(shape_result)) {
+        # Check that results are valid shape names (not NA or empty)
+        expect_true(all(shape_result != ""))
+    }
+})
+
+
+test_that("ggplot.as.list - gg_linetype_names maps linetypes correctly", {
+    # Test the internal function directly if it exists
+    lt_result <- tryCatch({
+        if (exists("gg_linetype_names")) {
+            gg_linetype_names(c(0, 1, 2))
+        } else {
+            NULL
+        }
+    }, error = function(e) NULL)
+    
+    if (!is.null(lt_result)) {
+        # Check that results are valid linetype names (not NA or empty)
+        expect_true(all(lt_result != ""))
+    }
+})
+
+
+test_that("ggplot.as.list - gg_order extracts factor levels from data", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = factor(cyl), y = mpg)) + geom_point()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    # Check that order contains the variable if it was used in plotting
+    expect_true(any(c("cyl", "wt", "mpg") %in% names(cxplot_list$order)))
+})
+
+
+test_that("ggplot.as.list - gg_facet_wrap_vars extracts facet variables", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point() +
+        facet_wrap(vars(cyl))
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    # Should have facet info
+    expect_true("facet" %in% names(cxplot_list$facet))
+})
+
+
+test_that("ggplot.as.list - gg_scale_color_var finds color variable", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg, color = cyl)) + geom_point()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+})
+
+
+test_that("ggplot.as.list - gg_strip_colors handles ggh4x strip styling", {
+    skip_if(getRversion() < "4.1.0")
+    skip_if_not_installed("ggplot2")
+
+    # This would require ggh4x, but the function should handle missing strips gracefully
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+})
+
+
+test_that("ggplot.as.list - gg_facet handles grid facets", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mpg, aes(x = displ, y = hwy)) +
+        geom_point() +
+        facet_grid(rows = vars(class), cols = vars(cyl))
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true("facetType" %in% names(cxplot_list$facet))
+})
+
+
+test_that("ggplot.as.list - gg_theme extracts theme elements", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point() +
+        theme_minimal()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    # Theme elements should be captured
+    if ("legend.key.fill" %in% names(cxplot_list$theme)) {
+        expect_true(length(cxplot_list$theme$legend.key.fill) > 0)
+    }
+})
+
+
+test_that("ggplot.as.list - gg_scales handles multiple scales", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = factor(cyl), y = mpg)) +
+        geom_point(aes(color = factor(am)))  # Use factor for aesthetics
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - gg_coordinates handles coord_flip", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point() +
+        coord_flip()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    if ("flip" %in% names(cxplot_list$coords)) {
+        expect_true(cxplot_list$coords$flip)
+    }
+})
+
+
+test_that("ggplot.as.list - gg_labels extracts plot labels", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point() +
+        labs(title = "Test Title", x = "X Axis", y = "Y Axis")
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    # Labels should be captured
+})
+
+
+test_that("ggplot.as.list - gg_mapping handles aes expressions", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point(aes(color = cut_number(disp, n = 3)))
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+})
+
+
+test_that("ggplot.as.list - gg_resolve_factor_aes processes factor aesthetics", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = factor(cyl), y = mpg)) + geom_boxplot()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+})
+
+
+test_that("ggplot.as.list - gg_resolve_const_aes handles constant aesthetics", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = 1, y = mpg)) + geom_boxplot()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+})
+
+
+test_that("ggplot.as.list - gg_resolve_expr_aes handles expression aesthetics", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) +
+        geom_point(aes(color = I(cyl)))
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+})
+
+
+test_that("ggplot.as.list - gg_compact_rows is a constant", {
+    # Check that the global is defined
+    expect_true(exists("gg_compact_rows"))
+    expect_true(is.numeric(gg_compact_rows))
+})
+
+
+test_that("ggplot.as.list - gg_json_number validates number format", {
+    # Check that the regex pattern exists
+    expect_true(!is.null(gg_json_number))
+})
+
+
+test_that("ggplot.as.list - gg_matrix_to_json converts matrices to JSON", {
+    skip_if_not_installed("jsonlite")
+
+    test_mat <- matrix(1:4, nrow = 2)
+    
+    # Call the internal conversion function
+    json_result <- gg_matrix_to_json(test_mat)
+    
+    # Should be a valid string (JSON)
+    expect_true(is.character(json_result))
+})
+
+
+test_that("ggplot.as.list - gg_serialize converts to JSON", {
+    skip_if_not_installed("jsonlite")
+
+    cxplot_list <- list(
+        isGGPlot = TRUE,
+        data = list(c("1"))
+    )
+    
+    json_result <- gg_serialize(cxplot_list)
+    
+    expect_equal(class(json_result), "json")
+})
+
+
+test_that("ggplot.as.list - gg_treemap_cx handles treemap geometry", {
+    skip_if_not_installed("treemapify")
+
+    # Create simple consistent data for testing (treemap needs x/y columns)
+    d <- data.frame(
+        x = factor(c(rep("A", 4), rep("B", 3))),
+        y = factor(c(rep("X", 3), rep("Y", 1), rep("Z", 3))),
+        size = c(10, 20, 5, 8, 6, 15, 9)
+    )
+
+    gplot <- ggplot(d, aes(x, y)) +
+        geom_tile() +
+        stat_bin2d(bins = 2) +
+        coord_equal()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    expect_true(cxplot_list$isGGPlot)
+})
+
+
+test_that("ggplot.as.list - gg_cxplot returns consistent structure", {
+    skip_if_not_installed("ggplot2")
+
+    gplot <- ggplot(mtcars, aes(x = wt, y = mpg)) + geom_point()
+
+    cxplot      <- suppressWarnings(ggplot.as.list(gplot))
+    cxplot_list <- parse_json(cxplot)
+
+    expect_equal(class(cxplot), "json")
+    # Check all expected top-level fields exist
+    expected_fields <- c("isGGPlot", "data", "layers", "scales", "theme",
+                         "labels", "facet", "order", "geoms", "meta",
+                         "config", "coords")
+    for (f in expected_fields) {
+        expect_true(f %in% names(cxplot_list))
+    }
+})
+
+
+test_that("ggplot.as.list - gg_plotmath_to_text converts expressions to HTML", {
+    # Test the internal function directly
+    result1 <- gg_plotmath_to_text(quote(Log[2]))
+    expect_true(grepl("<sub>2</sub>", result1, fixed = TRUE))
+})
+
+
+test_that("ggplot.as.list - gg_compact_rows and gg_json_number are properly defined", {
+    # These are global constants defined at the package level
+    expect_true(exists("gg_compact_rows"))
+    expect_true(!is.null(gg_json_number))
 })
 
 

@@ -53,6 +53,8 @@ Suggests:
     GGally,
     ggpubr,
     ggpattern,
-    ggh4x
+    ggh4x,
+    ggdist,
+    treemapify
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.1
