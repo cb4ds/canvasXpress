@@ -2129,6 +2129,7 @@ mock_facet_wrap2 <- function(facets, background_x) {
 }
 
 test_that("ggplot.as.list - patchwork with explicit ncol and nrow", {
+    skip_if(getRversion() < "4.1.0")
     skip_if_not_installed("ggplot2")
     skip_if_not_installed("patchwork")
 
@@ -2608,9 +2609,14 @@ test_that("ggplot.as.list - geom_line with its own data is emitted as segments",
     curve <- data.frame(wt = seq(1.5, 5.5, length.out = 20))
     curve$mpg <- 40 - 5 * curve$wt
 
-    gplot <- ggplot(mtcars, aes(wt, mpg)) +
-        geom_point() +
+    # `linewidth` replaced `size` for lines in ggplot2 3.4.0
+    has_linewidth <- utils::packageVersion("ggplot2") >= "3.4.0"
+    line_layer    <- if (has_linewidth) {
         geom_line(data = curve, colour = "red", linewidth = 1)
+    } else {
+        geom_line(data = curve, colour = "red")
+    }
+    gplot <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + line_layer
 
     line <- parse_json(ggplot.as.list(gplot))$layers[[2]]
 
@@ -2619,7 +2625,9 @@ test_that("ggplot.as.list - geom_line with its own data is emitted as segments",
     expect_equal(length(line$xend), 19)
     expect_equal(unlist(line$x)[2], unlist(line$xend)[1])
     expect_equal(unique(unlist(line$col)), "red")
-    expect_equal(unique(unlist(line$linewidth)), 1)
+    if (has_linewidth) {
+        expect_equal(unique(unlist(line$linewidth)), 1)
+    }
 })
 
 
@@ -2698,8 +2706,11 @@ test_that("ggplot.as.list - reference lines take their colour from the built dat
 
     expect_equal(vline$geom, "GeomVline")
     expect_equal(vline$color, "black")
-    expect_false(is.null(vline$linewidth))
     expect_false(is.null(vline$linetype))
+    # `linewidth` only exists from ggplot2 3.4.0
+    if (utils::packageVersion("ggplot2") >= "3.4.0") {
+        expect_false(is.null(vline$linewidth))
+    }
 })
 
 
@@ -2783,7 +2794,8 @@ test_that("gg_proc_layer falls back to the geom's default shape and colour", {
 test_that("gg_default_aes reads survminer's GeomConfint", {
     skip_if_not_installed("survminer")
 
-    expect_no_error(res <- gg_default_aes("GeomConfint"))
+    # expect_error(..., NA) also works on testthat versions without expect_no_error()
+    expect_error(res <- gg_default_aes("GeomConfint"), NA)
     expect_true(is.list(res) || is.character(res))
 })
 
