@@ -14,8 +14,8 @@
 
 
 # Delete and upload the following files with the released JS files from ISAAC for the version
-#     inst/htmlwidgets/lib/canvasXpresscanvasXpress.css
-#     inst/htmlwidgets/lib/canvasXpresscanvasXpress.min.js
+#     inst/htmlwidgets/lib/canvasXpress.css
+#     inst/htmlwidgets/lib/canvasXpress.core.min.js
 
 
 # Run the following to put the proper version of the function file into the package

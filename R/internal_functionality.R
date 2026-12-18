@@ -22,12 +22,12 @@ assertDataCorrectness <- function(data, graphType, config) {
                          "Dotplot", "Fish", "Gantt", "Genome", "Heatmap", "Hex",
                          "Hexplot", "Histogram", "KaplanMeier", "Line", "Lollipop",
                          "Map", "Meter", "Network", "OptionsWall", "ParallelCoordinates",
-                         "Pareto", "Pie", "Pyramid", "QQ", "Quantile", "Radar", "Ribbon", "Ridgeline",
-                         "Sankey", "Scatter2D", "Scatter3D", "ScatterBubble2D",
+                         "Pareto", "Pie", "Pyramid", "QQ", "Quantile", "Radar", "RadialBar", "Ribbon",
+                         "Ridgeline", "Sankey", "Scatter2D", "Scatter3D", "ScatterBubble2D",
                          "Spaghetti", "Sparklines", "SPLOM", "Slope", "Stacked", "StackedLine",
                          "StackedPercent", "StackedPercentLine", "Streamgraph", "StripPlot",
                          "Sunburst", "TagCloud", "TimeSeries", "Tornado", "Tree",
-                         "TreeBracket", "Treemap", "Venn", "Violin", "Volcano",
+                         "TreeBracket", "Treemap", "Venn", "Violin", "Volcano", "Waffle",
                          "Waterfall")
     noDataNecessary  <- c("Map")
 

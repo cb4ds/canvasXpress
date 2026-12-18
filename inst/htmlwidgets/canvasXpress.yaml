@@ -1,6 +1,6 @@
 dependencies:
   - name: canvasXpress
-    version: 76.0
+    version: 76.9
     src: "htmlwidgets/lib/canvasXpress"
-    script: canvasXpress.min.js
+    script: canvasXpress.core.min.js
     stylesheet: canvasXpress.css

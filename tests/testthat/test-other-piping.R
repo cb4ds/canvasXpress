@@ -72,19 +72,22 @@ test_that("piping - change afterRender", {
 
 
 test_that("piping - change height", {
-    obj1 <- cXstacked1()
+    if (interactive()) {
 
-    cxHtmlPage(chartObject = obj1) %>%
-        writeLines("html_chart_obj1.html")
+        obj1 <- cXstacked1()
 
-    obj2 <- obj1 %>% canvasXpress(
-        title  = "changed height",
-        height = 300)
+        cxHtmlPage(chartObject = obj1) %>%
+            writeLines("html_chart_obj1.html")
 
-    cxHtmlPage(chartObject = obj2) %>%
-        writeLines("html_chart_obj2.html")
+        obj2 <- obj1 %>% canvasXpress(
+            title  = "changed height",
+            height = 300)
 
-    warning("you will need to view the saved html plots as the Rstudio viewer fills the plot to the space")
+        cxHtmlPage(chartObject = obj2) %>%
+            writeLines("html_chart_obj2.html")
+
+        warning("you will need to view the saved html plots as the Rstudio viewer fills the plot to the space")
+    }
 })
 
 

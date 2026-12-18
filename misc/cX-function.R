@@ -8791,6 +8791,85 @@ cXradar9 <- function() {
   )
 }
 
+cXradialbar1 <- function() {
+  library(canvasXpress)
+  y=read.table("https://www.canvasxpress.org/data/r/cX-radialbar1-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  x=read.table("https://www.canvasxpress.org/data/r/cX-radialbar1-smp.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  canvasXpress(
+    data=y,
+    smpAnnot=x,
+    colorBy="Category",
+    colors=list("#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"),
+    graphType="RadialBar",
+    radialBarValueSuffix="%",
+    subtitle="Each ring is measured against a full 100% track",
+    title="Share of total"
+  )
+}
+
+cXradialbar2 <- function() {
+  library(canvasXpress)
+  y=read.table("https://www.canvasxpress.org/data/r/cX-radialbar2-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  canvasXpress(
+    data=y,
+    graphType="RadialBar",
+    radialBarValueSuffix="%",
+    setMax=100,
+    title="Goal attainment"
+  )
+}
+
+cXradialbar3 <- function() {
+  library(canvasXpress)
+  y=read.table("https://www.canvasxpress.org/data/r/cX-radialbar3-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  x=read.table("https://www.canvasxpress.org/data/r/cX-radialbar3-smp.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  canvasXpress(
+    data=y,
+    smpAnnot=x,
+    colorBy="Course",
+    graphType="RadialBar",
+    radialBarShowValues=TRUE,
+    radialBarValueSuffix="%",
+    subtitle="Axis and value labels",
+    title="Training completion",
+    xAxisShow=TRUE
+  )
+}
+
+cXradialbar4 <- function() {
+  library(canvasXpress)
+  y=read.table("https://www.canvasxpress.org/data/r/cX-radialbar4-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  x=read.table("https://www.canvasxpress.org/data/r/cX-radialbar4-smp.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  canvasXpress(
+    data=y,
+    smpAnnot=x,
+    colorBy="Platform",
+    graphType="RadialBar",
+    radialBarShowValues=FALSE,
+    radialBarValueSuffix="%",
+    subtitle="Circular axis only",
+    title="Platform usage",
+    xAxisShow=TRUE
+  )
+}
+
+cXradialbar5 <- function() {
+  library(canvasXpress)
+  y=read.table("https://www.canvasxpress.org/data/r/cX-radialbar5-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  x=read.table("https://www.canvasxpress.org/data/r/cX-radialbar5-smp.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  canvasXpress(
+    data=y,
+    smpAnnot=x,
+    colorBy="Metric",
+    graphType="RadialBar",
+    radialBarShowValues=TRUE,
+    radialBarValueSuffix="%",
+    subtitle="Value labels only",
+    title="Customer scores",
+    xAxisShow=FALSE
+  )
+}
+
 cXridgeline1 <- function() {
   library(canvasXpress)
   y=read.table("https://www.canvasxpress.org/data/r/cX-petallength-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
@@ -14337,6 +14416,36 @@ cXviolin29 <- function() {
     violinTransparency=0.5,
     xAxis=list("Value"),
     xAxisTitle="Value"
+  )
+}
+
+cXwaffle1 <- function() {
+  library(canvasXpress)
+  y=read.table("https://www.canvasxpress.org/data/r/cX-waffle1-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  x=read.table("https://www.canvasxpress.org/data/r/cX-waffle1-smp.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  canvasXpress(
+    data=y,
+    smpAnnot=x,
+    colorBy="Category",
+    colors=list("#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"),
+    graphType="Waffle",
+    title="100 squares, one per percentage point."
+  )
+}
+
+cXwaffle2 <- function() {
+  library(canvasXpress)
+  y=read.table("https://www.canvasxpress.org/data/r/cX-waffle2-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  x=read.table("https://www.canvasxpress.org/data/r/cX-waffle2-smp.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  canvasXpress(
+    data=y,
+    smpAnnot=x,
+    colorBy="Browser",
+    graphType="Waffle",
+    title="Browser share of 1,000 sessions (illustrative data)",
+    waffleCellShape="circle",
+    waffleDirection="columns",
+    waffleStart="bottomLeft"
   )
 }
 
