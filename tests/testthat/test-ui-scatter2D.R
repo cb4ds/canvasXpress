@@ -182,3 +182,7 @@ test_that("cXscatter2d43", {
 test_that("cXscatter2d44", {
     check_ui_test(cXscatter2d44())
 })
+
+test_that("cXscatter2d45", {
+    check_ui_test(cXscatter2d45())
+})

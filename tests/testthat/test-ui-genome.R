@@ -78,3 +78,27 @@ test_that("cXgenome13", {
 
     message('These are extremely advanced plots - the R code generated in the on-chart menus will not reproduce the chart directly.')
 })
+
+test_that("cXgenome14", {
+    check_ui_test(cXgenome14())
+
+    message('These are extremely advanced plots - the R code generated in the on-chart menus will not reproduce the chart directly.')
+})
+
+test_that("cXgenome15", {
+    check_ui_test(cXgenome15())
+
+    message('These are extremely advanced plots - the R code generated in the on-chart menus will not reproduce the chart directly.')
+})
+
+test_that("cXgenome16", {
+    check_ui_test(cXgenome16())
+
+    message('These are extremely advanced plots - the R code generated in the on-chart menus will not reproduce the chart directly.')
+})
+
+test_that("cXgenome17", {
+    check_ui_test(cXgenome17())
+
+    message('These are extremely advanced plots - the R code generated in the on-chart menus will not reproduce the chart directly.')
+})

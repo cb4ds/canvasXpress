@@ -4855,6 +4855,54 @@ cXgenome13 <- function() {
   )
 }
 
+cXgenome15 <- function() {
+  library(canvasXpress)
+  library(jsonlite)
+  genome <- read_json("https://www.canvasxpress.org/data/r/cX-genome15.json")
+  canvasXpress(
+    data=genome,
+    background="rgb(255,255,255)",
+    featureLegend=TRUE,
+    graphType="Genome",
+    ideogramChromosomeNumber=1,
+    ideogramHighlights=list(list(color="rgba(214,25,28,0.18)", end=95000000, label="Amplified arm", start=40000000), list(color="rgba(44,123,182,0.22)", end=152500000, label="Homozygous deletion", start=150000000)),
+    ideogramShowFullChromosome=TRUE,
+    showIdeogram=TRUE
+  )
+}
+
+cXgenome16 <- function() {
+  library(canvasXpress)
+  library(jsonlite)
+  genome <- read_json("https://www.canvasxpress.org/data/r/cX-genome16.json")
+  canvasXpress(
+    data=genome,
+    background="rgb(255,255,255)",
+    featureLegend=TRUE,
+    graphType="Genome",
+    ideogram="hg38",
+    ideogramChromosomeNumber="all",
+    referenceValue=2,
+    showIdeogram=FALSE
+  )
+}
+
+cXgenome17 <- function() {
+  library(canvasXpress)
+  library(jsonlite)
+  genome <- read_json("https://www.canvasxpress.org/data/r/cX-genome17.json")
+  canvasXpress(
+    data=genome,
+    background="rgb(255,255,255)",
+    featureLegend=TRUE,
+    graphType="Genome",
+    ideogram="hg38",
+    ideogramChromosomeNumber=list("3", "5", "8", "9", "10", "13", "17", "X"),
+    referenceValue=2,
+    showIdeogram=FALSE
+  )
+}
+
 cXheatmap1 <- function() {
   library(canvasXpress)
   y=read.table("https://www.canvasxpress.org/data/r/cX-heatmapR-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
@@ -10608,6 +10656,29 @@ cXscatter2d44 <- function() {
     xAxisTransform="reverse",
     yAxis=list("Frequency"),
     yAxisTitle="Derived allele frequency"
+  )
+}
+
+cXscatter2d45 <- function() {
+  library(canvasXpress)
+  y=read.table("https://www.canvasxpress.org/data/r/cX-scatter2d45-dat.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  z=read.table("https://www.canvasxpress.org/data/r/cX-scatter2d45-var.txt", header=TRUE, sep="\t", quote="", row.names=1, fill=TRUE, check.names=FALSE, stringsAsFactors=FALSE)
+  canvasXpress(
+    data=y,
+    varAnnot=z,
+    backgroundType="panel",
+    colorBy="Group",
+    colors=list("rgb(0,104,139)", "rgb(205,0,0)", "rgb(64,64,64)"),
+    graphType="Scatter2D",
+    legendPosition="right",
+    panelBackgroundColor="rgb(238,238,238)",
+    title="Point opacity driven by a variable (transparencyBy)",
+    transparencyBy="FC",
+    transparencyByContinuous=TRUE,
+    xAxis=list("AveExpr"),
+    xAxisGridMajorColor="rgb(255,255,255)",
+    yAxis=list("logFC"),
+    yAxisGridMajorColor="rgb(255,255,255)"
   )
 }
 
